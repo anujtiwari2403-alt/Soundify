@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+server/.data/
+server/uploads/audio/*
+!server/uploads/audio/.gitkeep
+server/uploads/images/*
+!server/uploads/images/.gitkeep
+server/uploads/custom/
+*.tsbuildinfo
+*.log
+.DS_Store
