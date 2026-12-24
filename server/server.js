@@ -18,6 +18,7 @@ const playlistRoutes = require('./routes/playlistRoutes');
 const libraryRoutes = require('./routes/libraryRoutes');
 const historyRoutes = require('./routes/historyRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 const app = express();
 
@@ -79,6 +80,7 @@ app.use('/api/playlists', playlistRoutes);
 app.use('/api/library', libraryRoutes);
 app.use('/api/history', historyRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Serve built frontend in production if present
 const clientDistPath = path.join(__dirname, '..', 'client', 'dist');

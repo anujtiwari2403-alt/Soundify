@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Disc3, ListMusic, Play, Trash2, Heart } from 'lucide-react';
+import { X, Disc3, ListMusic, Play, Trash2, Heart, Sparkles } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
 import { useLibraryStore } from '../store/libraryStore';
 import { formatDuration, formatNumber } from '../utils/format';
-import { resolveMediaUrl } from '../services/api';
+import { apiRequest, resolveMediaUrl } from '../services/api';
+import { AiSongInsights } from '../types';
 
 export function RightSidebar() {
   const {
@@ -15,10 +17,37 @@ export function RightSidebar() {
     rightTab,
     setRightSidebar,
     playSong,
+    addToQueue,
     removeFromQueue,
     clearUpcomingQueue,
   } = usePlayerStore();
   const { isSongLiked, toggleLikeSong } = useLibraryStore();
+
+  const [insights, setInsights] = useState<AiSongInsights | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState(false);
+  const [insightsError, setInsightsError] = useState('');
+
+  useEffect(() => {
+    setInsights(null);
+    setInsightsError('');
+  }, [currentSong?._id]);
+
+  const fetchTrackInsights = async () => {
+    if (!currentSong) return;
+    setInsightsLoading(true);
+    setInsightsError('');
+    try {
+      const res = await apiRequest<{ insights: AiSongInsights }>('/api/ai/insights', {
+        method: 'POST',
+        body: JSON.stringify({ songId: currentSong._id }),
+      });
+      setInsights(res.insights);
+    } catch (err) {
+      setInsightsError((err as Error).message);
+    } finally {
+      setInsightsLoading(false);
+    }
+  };
 
   if (!showRightSidebar) return null;
 
@@ -157,6 +186,91 @@ export function RightSidebar() {
                   </div>
                 </div>
               )}
+
+              {/* Gemini AI Track Insights */}
+              <div className="p-3.5 rounded-lg bg-[#181818] border border-white/5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#1DB954]" />
+                    AI Track Insights
+                  </span>
+                  <button
+                    type="button"
+                    disabled={insightsLoading}
+                    onClick={fetchTrackInsights}
+                    className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#1DB954]/15 hover:bg-[#1DB954]/30 text-[#1DB954] transition disabled:opacity-50"
+                  >
+                    {insightsLoading ? 'Analyzing...' : insights ? 'Refresh' : 'Analyze'}
+                  </button>
+                </div>
+
+                {insightsError && (
+                  <p className="text-xs text-rose-400">{insightsError}</p>
+                )}
+
+                {insights && insights.songId === currentSong._id ? (
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white">
+                        {insights.vibeTag}
+                      </span>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#1DB954]/15 text-[#1DB954]">
+                        {insights.bestMoment}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#B3B3B3] leading-relaxed">
+                      {insights.sonicSummary}
+                    </p>
+                    {insights.recommendedSongs?.length > 0 && (
+                      <div className="pt-1 border-t border-white/10 space-y-1.5">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#727272]">
+                          AI Recommended Next
+                        </p>
+                        {insights.recommendedSongs.map((rec) => (
+                          <div
+                            key={rec._id}
+                            className="flex items-center justify-between gap-2 p-1 rounded hover:bg-white/5"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => playSong(rec)}
+                              className="flex items-center gap-2 min-w-0 text-left flex-1"
+                            >
+                              <img
+                                src={resolveMediaUrl(rec.coverImage)}
+                                alt={rec.title}
+                                className="w-8 h-8 rounded object-cover shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-xs font-medium text-white truncate">
+                                  {rec.title}
+                                </p>
+                                <p className="text-[11px] text-[#B3B3B3] truncate">
+                                  {rec.artist?.name}
+                                </p>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => addToQueue(rec)}
+                              className="text-[11px] font-semibold text-[#B3B3B3] hover:text-white px-2 py-0.5 rounded bg-white/5"
+                            >
+                              + Queue
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  !insightsLoading &&
+                  !insightsError && (
+                    <p className="text-xs text-[#727272]">
+                      Tap Analyze for Gemini vibe tags and similar track picks.
+                    </p>
+                  )
+                )}
+              </div>
 
               {/* Up Next Preview */}
               {upcomingSongs.length > 0 && (

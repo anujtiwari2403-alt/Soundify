@@ -31,6 +31,7 @@ import { ArtistDetailPage } from './pages/ArtistDetailPage';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { ProfilePage } from './pages/ProfilePage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AiDjPage } from './pages/AiDjPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { token, initialized } = useAuthStore();
@@ -79,6 +80,7 @@ function AppLayout() {
               <Routes location={location}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/search" element={<SearchPage />} />
+                <Route path="/ai-dj" element={<AiDjPage />} />
                 <Route
                   path="/library"
                   element={<LibraryPage onOpenCreatePlaylist={handleOpenCreatePlaylist} />}

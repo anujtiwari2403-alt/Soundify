@@ -47,6 +47,7 @@ This repository includes a ready-to-use `render.yaml` blueprint:
    - `CLOUDINARY_CLOUD_NAME=<your-cloud-name>`
    - `CLOUDINARY_API_KEY=<your-api-key>`
    - `CLOUDINARY_API_SECRET=<your-api-secret>`
+   - `GEMINI_API_KEY=<your-gemini-api-key>` (for Soundify AI DJ & Track Insights)
 4. Deploy and verify `https://<your-render-service>.onrender.com/api/health` returns `{"status":"ok"}`.
 
 ---

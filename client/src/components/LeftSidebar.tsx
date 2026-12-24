@@ -8,6 +8,7 @@ import {
   Clock,
   Disc3,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
@@ -69,6 +70,10 @@ export function LeftSidebar({
         <NavLink to="/search" className={navClass} onClick={onCloseMobile}>
           <Search className="w-5 h-5" />
           <span>Search</span>
+        </NavLink>
+        <NavLink to="/ai-dj" className={navClass} onClick={onCloseMobile}>
+          <Sparkles className="w-5 h-5 text-[#1DB954]" />
+          <span>AI DJ</span>
         </NavLink>
       </div>
 

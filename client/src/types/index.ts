@@ -94,3 +94,19 @@ export interface AdminStats {
   genreBreakdown: { genre: string; count: number }[];
   recentUsers: User[];
 }
+
+export interface AiCuration {
+  title: string;
+  description: string;
+  djNote: string;
+  songs: Song[];
+  reasons: Record<string, string>;
+}
+
+export interface AiSongInsights {
+  songId: string;
+  vibeTag: string;
+  sonicSummary: string;
+  bestMoment: string;
+  recommendedSongs: Song[];
+}

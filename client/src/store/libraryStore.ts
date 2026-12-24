@@ -28,6 +28,7 @@ interface LibraryState {
     name: string;
     description?: string;
     isPublic?: boolean;
+    songs?: string[];
   }) => Promise<Playlist>;
   updatePlaylist: (id: string, payload: FormData | Record<string, unknown>) => Promise<Playlist>;
   deletePlaylist: (id: string) => Promise<void>;

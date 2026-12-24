@@ -183,6 +183,31 @@ async function runTests() {
     assert.ok(adminStats.body.stats.songsCount >= 16);
     console.log('✓ Admin RBAC & Platform Stats passed');
 
+    // 8. Gemini AI integration endpoints
+    const aiStatus = await req('/api/ai/status');
+    assert.equal(aiStatus.status, 200);
+    assert.equal(aiStatus.body.enabled, true);
+    assert.equal(aiStatus.body.provider, 'Google Gemini');
+
+    const aiCurate = await req('/api/ai/curate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Late night synthwave coding drive' }),
+    });
+    assert.equal(aiCurate.status, 200);
+    assert.ok(aiCurate.body.curation?.title);
+    assert.ok(aiCurate.body.curation?.songs?.length > 0);
+
+    const aiInsights = await req('/api/ai/insights', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ songId: firstSong._id }),
+    });
+    assert.equal(aiInsights.status, 200);
+    assert.equal(aiInsights.body.insights?.songId, firstSong._id);
+    assert.ok(aiInsights.body.insights?.sonicSummary);
+    console.log('✓ Live Gemini AI DJ & Track Insights passed');
+
     console.log('\nALL API INTEGRATION TESTS PASSED!');
   } finally {
     server.close();
