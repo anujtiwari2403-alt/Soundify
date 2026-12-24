@@ -89,7 +89,7 @@ const createSong = asyncHandler(async (req, res) => {
 
   let audioUrl = bodyAudioUrl;
   if (audioFile) {
-    const cloudAudio = await uploadToCloudinary(audioFile.path, 'video', 'soundify/audio');
+    const cloudAudio = await uploadToCloudinary(audioFile.path, 'video', 'soundify/audio', true);
     audioUrl = cloudAudio || `/uploads/audio/${audioFile.filename}`;
   }
 
@@ -101,7 +101,7 @@ const createSong = asyncHandler(async (req, res) => {
   const album = await Album.findById(albumId);
   let coverImage = bodyCoverImage || album?.coverImage || '/uploads/images/playlist-default.svg';
   if (coverFile) {
-    const cloudCover = await uploadToCloudinary(coverFile.path, 'image', 'soundify/covers');
+    const cloudCover = await uploadToCloudinary(coverFile.path, 'image', 'soundify/covers', true);
     coverImage = cloudCover || `/uploads/images/${coverFile.filename}`;
   }
 
@@ -153,7 +153,7 @@ const createArtist = asyncHandler(async (req, res) => {
 
   let image = bodyImage || '/uploads/images/artist-1.svg';
   if (req.file) {
-    const cloudImg = await uploadToCloudinary(req.file.path, 'image', 'soundify/artists');
+    const cloudImg = await uploadToCloudinary(req.file.path, 'image', 'soundify/artists', true);
     image = cloudImg || `/uploads/images/${req.file.filename}`;
   }
 
@@ -212,7 +212,7 @@ const createAlbum = asyncHandler(async (req, res) => {
 
   let coverImage = bodyCover || '/uploads/images/album-1.svg';
   if (req.file) {
-    const cloudCover = await uploadToCloudinary(req.file.path, 'image', 'soundify/albums');
+    const cloudCover = await uploadToCloudinary(req.file.path, 'image', 'soundify/albums', true);
     coverImage = cloudCover || `/uploads/images/${req.file.filename}`;
   }
 

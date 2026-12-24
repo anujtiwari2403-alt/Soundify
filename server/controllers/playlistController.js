@@ -12,7 +12,7 @@ const createPlaylist = asyncHandler(async (req, res) => {
 
   let coverImage = '/uploads/images/playlist-default.svg';
   if (req.file) {
-    const cloudUrl = await uploadToCloudinary(req.file.path, 'image', 'soundify/playlists');
+    const cloudUrl = await uploadToCloudinary(req.file.path, 'image', 'soundify/playlists', true);
     coverImage = cloudUrl || `/uploads/images/${req.file.filename}`;
   } else if (req.body.coverImage) {
     coverImage = req.body.coverImage;
@@ -119,7 +119,7 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     playlist.songs = songs;
   }
   if (req.file) {
-    const cloudUrl = await uploadToCloudinary(req.file.path, 'image', 'soundify/playlists');
+    const cloudUrl = await uploadToCloudinary(req.file.path, 'image', 'soundify/playlists', true);
     playlist.coverImage = cloudUrl || `/uploads/images/${req.file.filename}`;
   } else if (typeof coverImage === 'string' && coverImage.trim()) {
     playlist.coverImage = coverImage.trim();

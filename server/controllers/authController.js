@@ -104,7 +104,7 @@ const updateProfile = asyncHandler(async (req, res) => {
     user.bio = bio.trim().slice(0, 240);
   }
   if (req.file) {
-    const cloudUrl = await uploadToCloudinary(req.file.path, 'image', 'soundify/avatars');
+    const cloudUrl = await uploadToCloudinary(req.file.path, 'image', 'soundify/avatars', true);
     user.avatar = cloudUrl || `/uploads/images/${req.file.filename}`;
   } else if (typeof avatar === 'string' && avatar.trim()) {
     user.avatar = avatar.trim();

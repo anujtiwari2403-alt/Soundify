@@ -8,7 +8,11 @@ async function connectDB() {
   const mongoUri =
     process.env.MONGODB_URI ||
     process.env.MONGO_URI ||
-    'mongodb://127.0.0.1:27017/soundify';
+    (process.env.NODE_ENV === 'production' ? '' : 'mongodb://127.0.0.1:27017/soundify');
+
+  if (!mongoUri) {
+    throw new Error('MONGODB_URI environment variable is required in production.');
+  }
 
   try {
     await mongoose.connect(mongoUri, {

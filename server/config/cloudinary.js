@@ -1,3 +1,4 @@
+const fs = require('fs');
 const cloudinary = require('cloudinary').v2;
 
 const isCloudinaryConfigured = Boolean(
@@ -14,12 +15,24 @@ if (isCloudinaryConfigured) {
   });
 }
 
-async function uploadToCloudinary(filePath, resourceType = 'auto', folder = 'soundify') {
+async function uploadToCloudinary(
+  filePath,
+  resourceType = 'auto',
+  folder = 'soundify',
+  removeLocal = false
+) {
   if (!isCloudinaryConfigured) return null;
   const result = await cloudinary.uploader.upload(filePath, {
     resource_type: resourceType,
     folder,
   });
+  if (removeLocal && filePath && fs.existsSync(filePath)) {
+    try {
+      fs.unlinkSync(filePath);
+    } catch (_) {
+      // ignore temp cleanup errors
+    }
+  }
   return result.secure_url;
 }
 
